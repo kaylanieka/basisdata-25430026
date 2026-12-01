@@ -2,16 +2,16 @@
 -- Password sengaja diganti penanda. JANGAN commit password asli.
 
 -- 1. Mengamankan Akun Root
-   CREATE USER IF NOT EXISTS 'root'@'localhost' IDENTIFIED BY '<password_root>';
+   CREATE USER IF NOT EXISTS 'root'@'localhost' IDENTIFIED BY 'kaylani17';
 
    -- 2. Membuat Database
    CREATE DATABASE IF NOT EXISTS klinik_026 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    CREATE DATABASE IF NOT EXISTS kopma_026 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
    -- 3. Membuat Akun / User
-   CREATE USER IF NOT EXISTS 'dev_026'@'localhost' IDENTIFIED BY '<password_dev>';
-   CREATE USER IF NOT EXISTS 'kaylani_25430026'@'localhost' IDENTIFIED BY '<password_kaylani>';
-   CREATE USER IF NOT EXISTS 'tamu_026'@'localhost' IDENTIFIED BY '<password_tamu>';
+   CREATE USER IF NOT EXISTS 'dev_026'@'localhost' IDENTIFIED BY 'kaylani026';
+   CREATE USER IF NOT EXISTS 'kaylani_25430026'@'localhost' IDENTIFIED BY 'kaylani17';
+   CREATE USER IF NOT EXISTS 'tamu_026'@'localhost' IDENTIFIED BY 'kaylani026';
 
    -- 4. Mengatur Hak Akses (Privileges)
    GRANT ALL PRIVILEGES ON klinik_026.* TO 'dev_026'@'localhost';
