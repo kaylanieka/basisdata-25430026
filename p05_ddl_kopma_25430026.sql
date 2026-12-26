@@ -1,75 +1,100 @@
--- =========================================================
--- MODUL 5: IMPLEMENTASI DDL DAN SKEMA RELASIONAL KOPMA
--- =========================================================
-
--- 1. PILIH DATABASE
 USE kopma_026;
 
--- 2. DROP TABEL DENGAN URUTAN TERBALIK (Agar bersih dari awal)
+DROP TABLE IF EXISTS detail_pembelian;
+DROP TABLE IF EXISTS pembelian;
 DROP TABLE IF EXISTS detail_penjualan;
 DROP TABLE IF EXISTS penjualan;
+DROP TABLE IF EXISTS pemasok;
 DROP TABLE IF EXISTS barang;
 DROP TABLE IF EXISTS anggota;
 DROP TABLE IF EXISTS petugas;
 
--- 3. PEMBUATAN TABEL INDUK (PARENT TABLES)
 CREATE TABLE petugas (
-    kode_petugas VARCHAR(10) NOT NULL,
-    nama_petugas VARCHAR(100) NOT NULL,
-    PRIMARY KEY (kode_petugas)
+  id_petugas SMALLINT NOT NULL AUTO_INCREMENT,
+  kode_petugas CHAR(3) NOT NULL,
+  nama_petugas VARCHAR(100) NOT NULL,
+  peran_petugas ENUM('kasir','gudang','ketua') NOT NULL,
+  PRIMARY KEY (id_petugas),
+  UNIQUE KEY uq_petugas_kode (kode_petugas)
 ) ENGINE=InnoDB;
 
 CREATE TABLE anggota (
-    no_anggota VARCHAR(15) NOT NULL,
-    nama_anggota VARCHAR(100) NOT NULL,
-    PRIMARY KEY (no_anggota)
+  id_anggota INT NOT NULL AUTO_INCREMENT,
+  no_anggota CHAR(6) NOT NULL,
+  nim_anggota CHAR(10) NOT NULL,
+  nama_anggota VARCHAR(100) NOT NULL,
+  prodi_anggota VARCHAR(60) NOT NULL,
+  no_hp_anggota VARCHAR(15) NULL,
+  status_anggota ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
+  tgl_daftar_anggota DATE NOT NULL,
+  PRIMARY KEY (id_anggota),
+  UNIQUE KEY uq_anggota_no (no_anggota),
+  UNIQUE KEY uq_anggota_nim (nim_anggota)
 ) ENGINE=InnoDB;
 
 CREATE TABLE barang (
-    kode_barang VARCHAR(15) NOT NULL,
-    nama_barang VARCHAR(100) NOT NULL,
-    kategori_barang VARCHAR(50) NOT NULL,
-    harga_jual_barang INT NOT NULL CHECK (harga_jual_barang >= 0),
-    stok_barang INT NOT NULL DEFAULT 0 CHECK (stok_barang >= 0),
-    stok_min_barang INT NOT NULL DEFAULT 0 CHECK (stok_min_barang >= 0),
-    PRIMARY KEY (kode_barang)
+  id_barang INT NOT NULL AUTO_INCREMENT,
+  kode_barang VARCHAR(10) NOT NULL,
+  nama_barang VARCHAR(100) NOT NULL,
+  kategori_barang ENUM('ATK','makanan','minuman') NOT NULL,
+  harga_jual_barang DECIMAL(12,2) NOT NULL,
+  stok_barang INT NOT NULL DEFAULT 0,
+  stok_min_barang INT NOT NULL DEFAULT 5,
+  PRIMARY KEY (id_barang),
+  UNIQUE KEY uq_barang_kode (kode_barang),
+  CONSTRAINT ck_barang_stok CHECK (stok_barang >= 0),
+  CONSTRAINT ck_barang_harga CHECK (harga_jual_barang >= 0)
 ) ENGINE=InnoDB;
 
--- 4. PEMBUATAN TABEL TRANSAKSI (CHILD TABLES WITH FOREIGN KEY)
+CREATE TABLE pemasok (
+  id_pemasok INT NOT NULL AUTO_INCREMENT,
+  nama_pemasok VARCHAR(100) NOT NULL,
+  telepon_pemasok VARCHAR(15) NULL,
+  alamat_pemasok VARCHAR(200) NULL,
+  PRIMARY KEY (id_pemasok)
+) ENGINE=InnoDB;
+
 CREATE TABLE penjualan (
-    no_nota_penjualan VARCHAR(20) NOT NULL,
-    tgl_penjualan DATETIME NOT NULL,
-    kode_petugas VARCHAR(10) NOT NULL,
-    no_anggota VARCHAR(15) NULL,
-    bayar_penjualan INT NOT NULL CHECK (bayar_penjualan >= 0),
-    PRIMARY KEY (no_nota_penjualan),
-    CONSTRAINT fk_penjualan_petugas 
-        FOREIGN KEY (kode_petugas) REFERENCES petugas (kode_petugas)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_penjualan_anggota 
-        FOREIGN KEY (no_anggota) REFERENCES anggota (no_anggota)
-        ON UPDATE CASCADE ON DELETE SET NULL
+  id_penjualan INT NOT NULL AUTO_INCREMENT,
+  no_nota_penjualan CHAR(12) NOT NULL,
+  tgl_penjualan DATETIME NOT NULL,
+  id_petugas SMALLINT NOT NULL,
+  id_anggota INT NULL,
+  bayar_penjualan DECIMAL(12,2) NOT NULL,
+  PRIMARY KEY (id_penjualan),
+  UNIQUE KEY uq_penjualan_nota (no_nota_penjualan),
+  CONSTRAINT fk_penjualan_petugas FOREIGN KEY (id_petugas) REFERENCES petugas (id_petugas),
+  CONSTRAINT fk_penjualan_anggota FOREIGN KEY (id_anggota) REFERENCES anggota (id_anggota)
 ) ENGINE=InnoDB;
 
 CREATE TABLE detail_penjualan (
-    no_nota_penjualan VARCHAR(20) NOT NULL,
-    kode_barang VARCHAR(15) NOT NULL,
-    qty_detail_penjualan INT NOT NULL CHECK (qty_detail_penjualan > 0),
-    harga_satuan_detail_penjualan INT NOT NULL CHECK (harga_satuan_detail_penjualan >= 0),
-    PRIMARY KEY (no_nota_penjualan, kode_barang),
-    CONSTRAINT fk_detail_penjualan_nota 
-        FOREIGN KEY (no_nota_penjualan) REFERENCES penjualan (no_nota_penjualan)
-        ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_detail_penjualan_barang 
-        FOREIGN KEY (kode_barang) REFERENCES barang (kode_barang)
-        ON UPDATE CASCADE ON DELETE RESTRICT
+  id_penjualan INT NOT NULL,
+  id_barang INT NOT NULL,
+  qty_detail_penjualan SMALLINT NOT NULL,
+  harga_satuan_detail_penjualan DECIMAL(12,2) NOT NULL,
+  PRIMARY KEY (id_penjualan, id_barang),
+  CONSTRAINT fk_detail_penjualan FOREIGN KEY (id_penjualan) REFERENCES penjualan (id_penjualan) ON DELETE CASCADE,
+  CONSTRAINT fk_detail_barang FOREIGN KEY (id_barang) REFERENCES barang (id_barang),
+  CONSTRAINT ck_detail_qty CHECK (qty_detail_penjualan > 0)
 ) ENGINE=InnoDB;
 
--- 5. PENGISIAN DATA SAMPLE UNTUK UJI D3
-INSERT INTO petugas (kode_petugas, nama_petugas) VALUES 
-('PTG-001', 'Ahmad'),
-('PTG-002', 'Siti');
+CREATE TABLE pembelian (
+  id_pembelian INT NOT NULL AUTO_INCREMENT,
+  no_faktur_pembelian VARCHAR(20) NOT NULL,
+  tgl_pembelian DATE NOT NULL,
+  id_pemasok INT NOT NULL,
+  status_pembelian ENUM('dipesan','diterima') NOT NULL DEFAULT 'dipesan',
+  PRIMARY KEY (id_pembelian),
+  CONSTRAINT fk_pembelian_pemasok FOREIGN KEY (id_pemasok) REFERENCES pemasok (id_pemasok)
+) ENGINE=InnoDB;
 
-INSERT INTO barang (kode_barang, nama_barang, kategori_barang, harga_jual_barang, stok_barang) VALUES 
-('ATK-001', 'Buku Tulis', 'ATK', 5000, 10),
-('ATK-002', 'Pensil 2B', 'ATK', 2000, 20);
+CREATE TABLE detail_pembelian (
+  id_pembelian INT NOT NULL,
+  id_barang INT NOT NULL,
+  qty_detail_pembelian INT NOT NULL,
+  harga_beli_detail_pembelian DECIMAL(12,2) NOT NULL,
+  PRIMARY KEY (id_pembelian, id_barang),
+  CONSTRAINT fk_dbeli_pembelian FOREIGN KEY (id_pembelian) REFERENCES pembelian (id_pembelian) ON DELETE CASCADE,
+  CONSTRAINT fk_dbeli_barang FOREIGN KEY (id_barang) REFERENCES barang (id_barang),
+  CONSTRAINT ck_dbeli_qty CHECK (qty_detail_pembelian > 0)
+) ENGINE=InnoDB;
