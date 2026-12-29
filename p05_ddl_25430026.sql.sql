@@ -1,5 +1,5 @@
-CREATE DATABASE klinik_026;
-USE klinik_026;
+-- CREATE DATABASE klinik_026;
+-- USE klinik_026;
 
 SET FOREIGN_KEY_CHECKS = 0;
 

@@ -4,7 +4,7 @@
 -- NIM: 25430026
 -- =========================================================
 
-USE klinik_026;
+-- USE klinik_026;
 
 -- Bersihkan data lama terlebih dahulu (urutan anak ke induk)
 DELETE FROM resep_detail;
